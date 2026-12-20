@@ -536,3 +536,14 @@ and `Codecs\` to review them.*
 
 *Licensed under the MIT-style terms of the bundled components; see
 `7zip-license.txt` and the licenses inside `bin\` and `Codecs\` after install.*
+
+<!-- latest-release:start -->
+## Latest release: v1.5.0
+
+Released 2026-12-16. [Release notes](https://gitlab.com/ibay770/starextract/-/releases/v1.5.0)
+
+Downloads:
+- [StarExtract-1.5.0-setup-x86.exe](https://gitlab.com/api/v4/projects/90404525/packages/generic/starextract/1.5.0/StarExtract-1.5.0-setup-x86.exe)
+- [StarExtract-1.5.0-setup-x64.exe](https://gitlab.com/api/v4/projects/90404525/packages/generic/starextract/1.5.0/StarExtract-1.5.0-setup-x64.exe)
+
+<!-- latest-release:end -->

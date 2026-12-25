@@ -547,3 +547,5 @@ Downloads:
 - [StarExtract-1.5.0-setup-x64.exe](https://gitlab.com/api/v4/projects/90404525/packages/generic/starextract/1.5.0/StarExtract-1.5.0-setup-x64.exe)
 
 <!-- latest-release:end -->
+
+**Mirrors:** [GitHub](https://github.com/testednation/StarExtract) · [GitLab](https://gitlab.com/ibay770/starextract) · [GitFlic](https://gitflic.ru/project/ibay770/starextract)

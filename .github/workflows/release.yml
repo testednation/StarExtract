@@ -6,6 +6,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -46,6 +47,9 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}" -replace '^v',''
+          if ($tag -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+            $tag = (Get-Content -Raw VERSION).Trim()
+          }
           if ($tag -match '^\d+\.\d+\.\d+\.\d+$') {
             $full = $tag
           } else {
@@ -125,6 +129,9 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}" -replace '^v',''
+          if ($tag -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+            $tag = (Get-Content -Raw VERSION).Trim()
+          }
           if ($tag -match '^\d+\.\d+\.\d+\.\d+$') {
             $full = $tag
           } else {
@@ -132,6 +139,17 @@ jobs:
           }
           "full=$full" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Full version: $full"
+
+      - name: Locate MSVC vcvars64.bat
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vcvars = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find "VC\Auxiliary\Build\vcvars64.bat" | Select-Object -First 1
+          if (-not $vcvars -or -not (Test-Path $vcvars)) {
+            throw "vcvars64.bat not found via vswhere"
+          }
+          "VCVARS64=$vcvars" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Using VCVARS64: $vcvars"
 
       - name: Build native edition + installers + ZIPs (x64 + x86)
         # build-installers.ps1 -NativeOnly builds the C++ edition for both

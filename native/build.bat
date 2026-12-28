@@ -3,11 +3,15 @@ setlocal enabledelayedexpansion
 
 :: ---- MSVC toolchain detection (local + CI) -------------------------------
 :: Only the vcvars batch is needed; the INCLUDE/LIB env it sets drives cl/rc.
-:: Try a flat list of known vcvars64.bat locations and use the first that exists.
+:: Respect an existing VCVARS64 env var; otherwise try known paths + vswhere.
+if defined VCVARS64 if exist "%VCVARS64%" goto :resolve_vcvars32
 set "VCVARS64="
 set "VCVARS32="
-if defined VCVARS64 goto :got_vcvars
 for %%C in (
+    "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+    "C:\Program Files\Microsoft Visual Studio\18\Professional\VC\Auxiliary\Build\vcvars64.bat"
+    "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"
+    "C:\Program Files\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
     "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
     "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat"
     "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -21,11 +25,12 @@ for %%C in (
 if not defined VCVARS64 (
     set "VSWHERE=C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
     if exist "%VSWHERE%" (
-        for /f "usebackq delims=" %%V in ('"%VSWHERE%" -latest -products * -find VC\Auxiliary\Build\vcvars64.bat') do (
-            if exist "%%V" if not defined VCVARS64 set "VCVARS64=%%~V"
+        for /f "usebackq delims=" %%V in (`""%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find VC\Auxiliary\Build\vcvars64.bat"`) do (
+            if exist "%%~V" if not defined VCVARS64 set "VCVARS64=%%~V"
         )
     )
 )
+:resolve_vcvars32
 if defined VCVARS64 (
     for %%F in ("!VCVARS64!") do set "VCVARS32=%%~dpFvcvars32.bat"
     if not exist "!VCVARS32!" set "VCVARS32=!VCVARS64!"
